@@ -1,9 +1,12 @@
 package com.flexisaf.booklending.controller;
 
 import com.flexisaf.booklending.dto.request.BookRequest;
+import com.flexisaf.booklending.dto.response.BorrowRecordResponse;
 import com.flexisaf.booklending.dto.response.BookResponse;
+import com.flexisaf.booklending.service.BorrowRecordService;
 import com.flexisaf.booklending.service.BookService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -23,9 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class BookController {
 
     private final BookService bookService;
+    private final BorrowRecordService borrowRecordService;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, BorrowRecordService borrowRecordService) {
         this.bookService = bookService;
+        this.borrowRecordService = borrowRecordService;
     }
 
     @PostMapping
@@ -59,5 +64,10 @@ public class BookController {
     public ResponseEntity<Page<BookResponse>> searchBooks(
             @RequestParam String keyword, Pageable pageable) {
         return ResponseEntity.ok(bookService.searchBooks(keyword, pageable));
+    }
+
+    @GetMapping("/{id}/borrow-records")
+    public ResponseEntity<List<BorrowRecordResponse>> getBorrowRecordsByBook(@PathVariable Long id) {
+        return ResponseEntity.ok(borrowRecordService.getRecordsByBook(id));
     }
 }

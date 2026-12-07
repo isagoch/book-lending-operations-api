@@ -1,9 +1,12 @@
 package com.flexisaf.booklending.controller;
 
 import com.flexisaf.booklending.dto.request.MemberRequest;
+import com.flexisaf.booklending.dto.response.BorrowRecordResponse;
 import com.flexisaf.booklending.dto.response.MemberResponse;
+import com.flexisaf.booklending.service.BorrowRecordService;
 import com.flexisaf.booklending.service.MemberService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -22,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MemberController {
 
     private final MemberService memberService;
+    private final BorrowRecordService borrowRecordService;
 
-    public MemberController(MemberService memberService) {
+    public MemberController(MemberService memberService, BorrowRecordService borrowRecordService) {
         this.memberService = memberService;
+        this.borrowRecordService = borrowRecordService;
     }
 
     @PostMapping
@@ -52,5 +57,10 @@ public class MemberController {
     public ResponseEntity<Void> deleteMember(@PathVariable Long id) {
         memberService.deleteMember(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/borrow-records")
+    public ResponseEntity<List<BorrowRecordResponse>> getBorrowRecordsByMember(@PathVariable Long id) {
+        return ResponseEntity.ok(borrowRecordService.getRecordsByMember(id));
     }
 }

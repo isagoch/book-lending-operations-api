@@ -12,6 +12,9 @@ import com.flexisaf.booklending.repository.BookRepository;
 import com.flexisaf.booklending.repository.BorrowRecordRepository;
 import com.flexisaf.booklending.repository.MemberRepository;
 import java.time.LocalDate;
+import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -88,5 +91,52 @@ public class BorrowRecordService {
         bookRepository.save(book);
         BorrowRecord savedRecord = borrowRecordRepository.save(record);
         return BorrowRecordResponse.fromEntity(savedRecord);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BorrowRecordResponse> getAllBorrowRecords(Pageable pageable) {
+        return borrowRecordRepository.findAll(pageable).map(BorrowRecordResponse::fromEntity);
+    }
+
+    @Transactional(readOnly = true)
+    public BorrowRecordResponse getBorrowRecordById(Long id) {
+        BorrowRecord record = borrowRecordRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Borrow record not found with id: " + id));
+        return BorrowRecordResponse.fromEntity(record);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BorrowRecordResponse> getOverdueRecords() {
+        return getOverdueRecords(LocalDate.now());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BorrowRecordResponse> getOverdueRecords(LocalDate today) {
+        return borrowRecordRepository.findByStatusAndDueDateBefore(BorrowStatus.BORROWED, today)
+                .stream()
+                .map(record -> BorrowRecordResponse.fromEntity(record, today))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BorrowRecordResponse> getRecordsByMember(Long memberId) {
+        if (!memberRepository.existsById(memberId)) {
+            throw new ResourceNotFoundException("Member not found with id: " + memberId);
+        }
+        return borrowRecordRepository.findByMemberId(memberId)
+                .stream()
+                .map(BorrowRecordResponse::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BorrowRecordResponse> getRecordsByBook(Long bookId) {
+        if (!bookRepository.existsById(bookId)) {
+            throw new ResourceNotFoundException("Book not found with id: " + bookId);
+        }
+        return borrowRecordRepository.findByBookId(bookId)
+                .stream()
+                .map(BorrowRecordResponse::fromEntity)
+                .toList();
     }
 }
