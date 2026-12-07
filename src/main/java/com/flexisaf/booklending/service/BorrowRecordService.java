@@ -66,4 +66,27 @@ public class BorrowRecordService {
 
         return BorrowRecordResponse.fromEntity(savedRecord);
     }
+
+    @Transactional
+    public BorrowRecordResponse returnBook(Long recordId) {
+        BorrowRecord record = borrowRecordRepository.findById(recordId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Borrow record not found with id: " + recordId));
+        if (record.getStatus() == BorrowStatus.RETURNED) {
+            throw new BusinessRuleException("This book has already been returned.");
+        }
+
+        record.setReturnDate(LocalDate.now());
+        record.setStatus(BorrowStatus.RETURNED);
+
+        Book book = record.getBook();
+        if (book.getAvailableCopies() >= book.getTotalCopies()) {
+            throw new BusinessRuleException("Available copies cannot exceed total copies.");
+        }
+        book.setAvailableCopies(book.getAvailableCopies() + 1);
+
+        bookRepository.save(book);
+        BorrowRecord savedRecord = borrowRecordRepository.save(record);
+        return BorrowRecordResponse.fromEntity(savedRecord);
+    }
 }
