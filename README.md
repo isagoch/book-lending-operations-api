@@ -70,7 +70,7 @@ Screenshots of successful and failed requests are in `/Screenshots`.
 Not hosted. Run locally using the instructions above.
 
 ## Presentation
-Link: (add the presentation PDF link here)
+Link: [Presentation PDF](docs/presentation.pdf)
 
 ## Known limitations
 No authentication, no deployment, no fines or reminders.
